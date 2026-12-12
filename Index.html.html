@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Fresh quality beef, goat meat and intestines delivered across Lagos.">
+<title>Ireayotofunmi Healthy Meats</title>
+<style>
+:root{--green:#173f32;--green2:#245b46;--gold:#c99b45;--cream:#faf8f2;--ink:#202720;--muted:#68736c}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff}
+header{background:#fff;border-bottom:1px solid #e9eee9;position:sticky;top:0;z-index:5}
+.nav{max-width:1120px;margin:auto;padding:15px 22px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{font-weight:800;color:var(--green);font-size:18px;line-height:1.2}.brand small{display:block;color:var(--muted);font-weight:500;font-size:11px;letter-spacing:.5px;margin-top:4px}
+nav a{color:var(--ink);text-decoration:none;margin-left:20px;font-size:14px}
+.cartbtn,.primary{background:var(--green);color:#fff;border:0;border-radius:8px;padding:11px 16px;font-weight:700;cursor:pointer}
+.hero{background:linear-gradient(110deg,rgba(15,48,36,.94),rgba(23,63,50,.78)),url('https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?auto=format&fit=crop&w=1800&q=85') center/cover;color:white}
+.hero-inner{max-width:1120px;margin:auto;padding:78px 22px 84px}.eyebrow{color:#f0ce88;text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:700}
+h1{font-size:clamp(34px,6vw,58px);max-width:650px;line-height:1.05;margin:14px 0}.hero p{max-width:520px;line-height:1.7;color:#eef3ee}
+.primary{display:inline-block;text-decoration:none;background:var(--gold);color:#1e2a22;margin-top:12px}
+.trust{background:var(--cream);display:flex;justify-content:center;gap:38px;flex-wrap:wrap;padding:18px;font-size:13px;color:var(--green);font-weight:700}
+section{max-width:1120px;margin:auto;padding:55px 22px}.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:24px}
+h2{font-size:30px;color:var(--green);margin:0 0 8px}.sub{color:var(--muted);margin:0;line-height:1.5}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.filter{border:1px solid #dbe3dc;background:white;padding:9px 14px;border-radius:30px;cursor:pointer;color:var(--green)}.filter.active{background:var(--green);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{border:1px solid #e6ebe6;border-radius:13px;overflow:hidden;background:white;box-shadow:0 4px 16px #183e3010}
+.pic{height:155px;background:linear-gradient(135deg,#e7e0d3,#f7f3eb);display:flex;align-items:center;justify-content:center;font-size:55px}
+.info{padding:16px}.info h3{margin:0 0 7px;color:var(--green);font-size:17px}.info p{color:var(--muted);font-size:13px;margin:0 0 13px}.price{font-weight:800;margin-bottom:13px}.add{width:100%;border:0;border-radius:7px;background:var(--green);color:#fff;padding:10px;cursor:pointer;font-weight:700}
+.about{background:var(--cream);max-width:none}.about-inner{max-width:1120px;margin:auto;padding:48px 22px;display:grid;grid-template-columns:1.1fr 1fr;gap:35px;align-items:center}.about-box{background:#fff;padding:26px;border-radius:14px;line-height:1.7}
+footer{background:#122f26;color:#fff;padding:34px 22px;text-align:center}footer p{color:#d7e1d9;font-size:13px;line-height:1.7}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;align-items:center;justify-content:center;padding:16px}.panel{background:white;border-radius:14px;padding:22px;width:min(520px,100%);max-height:90vh;overflow:auto}.panelhead{display:flex;justify-content:space-between;align-items:center}.close{border:0;background:#eee;border-radius:50%;width:32px;height:32px;cursor:pointer}
+.row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #eee;padding:12px 0;font-size:14px}.qty button{border:1px solid #ddd;background:white;border-radius:5px;padding:3px 8px;cursor:pointer}
+label{display:block;font-size:13px;font-weight:700;margin:13px 0 6px}input,textarea{width:100%;padding:11px;border:1px solid #d8dfd9;border-radius:7px;font:inherit}textarea{min-height:75px}
+.total{font-size:19px;font-weight:800;text-align:right;margin:18px 0}.hint{font-size:12px;color:var(--muted);line-height:1.5}
+@media(max-width:760px){nav a{display:none}.grid{grid-template-columns:repeat(2,1fr)}.about-inner{grid-template-columns:1fr}.hero-inner{padding:60px 22px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr 1fr;gap:10px}.pic{height:115px;font-size:42px}.info{padding:12px}.info h3{font-size:14px}.price{font-size:13px}.sectionhead{display:block}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header><div class="nav"><div class="brand">IREAYOTOFUNMI HEALTHY MEATS<small>QUALITY MEAT IS OUR PRIORITY</small></div><nav><a href="#home">Home</a><a href="#shop">Shop</a><a href="#about">About</a><a href="#contact">Contact</a></nav><button class="cartbtn" onclick="openCart()">Cart (<span id="count">0</span>)</button></div></header>
+<main id="home">
+<div class="hero"><div class="hero-inner"><div class="eyebrow">Freshness you can trust</div><h1>Quality meat, delivered with care.</h1><p>Shop fresh beef, goat meat and selected meat parts. We serve customers across Lagos, with delivery arrangements confirmed before your order is finalised.</p><a class="primary" href="#shop">Shop our products</a></div></div>
+<div class="trust"><span>✓ Quality meat</span><span>✓ Different quantities</span><span>✓ Delivery across Lagos</span><span>✓ Easy WhatsApp ordering</span></div>
+<section id="shop"><div class="sectionhead"><div><h2>Shop our products</h2><p class="sub">Choose your products and add them to your cart.</p></div></div><div class="filters"><button class="filter active" onclick="filter('All',this)">All</button><button class="filter" onclick="filter('Cow',this)">Cow meat & parts</button><button class="filter" onclick="filter('Goat',this)">Goat meat</button><button class="filter" onclick="filter('Other',this)">Other</button></div><div class="grid" id="products"></div></section>
+<div class="about" id="about"><div class="about-inner"><div><div class="eyebrow">About our business</div><h2>Quality is at the heart of what we do.</h2><p class="sub">Ireayotofunmi Healthy Meats supplies beef, goat meat and selected meat parts in convenient quantities. Our priority is serving customers with quality products and helpful service.</p></div><div class="about-box"><strong>Ordering & delivery</strong><p>Place your order online or through WhatsApp. We deliver across Lagos.
+Delivery charges are confirmed separately based on your address, and you approve the fee before payment.</p><strong>Need help?</strong><p>Contact us on WhatsApp: 08103078124</p></div></div></div>
+</main>
+<footer id="contact"><strong>Ireayotofunmi Healthy Meats</strong><p>Quality Meat Is Our Priority<br>Delivery available across Lagos<br>WhatsApp: 08103078124</p><small>© <span id="year"></span> Ireayotofunmi Healthy Meats</small></footer>
+<div class="modal" id="cartModal"><div class="panel"><div class="panelhead"><h2>Your cart</h2><button class="close" onclick="closeCart()">×</button></div><div id="cartItems"></div><div class="total" id="total">Total: ₦0</div><p class="hint">Delivery fee is not included.
+It will be confirmed separately based on your delivery address.</p><label>Your name</label><input id="customer" placeholder="Full name"><label>Phone number</label><input id="phone" placeholder="Phone number"><label>Delivery address in Lagos</label><textarea id="address" placeholder="Enter your full delivery address"></textarea><button class="primary" id="orderButton" style="width:100%;border:0" onclick="sendOrder()">Place order & continue to WhatsApp</button><p id="orderFeedback" class="hint" role="status"></p><p class="hint">Your order is saved securely before WhatsApp opens.
+Online card payments will be connected after the business payment account is approved.</p></div></div>
+<script>
+// Supabase connection: publishable key is intended for browser use; RLS protects the data.
+const SUPABASE_URL = 'https://mcltmhxfdywvxrljtkyr.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_jub7BdW1ZnOqeuO2QoFcMA_cNP6ofgy';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let products = [];
+let cart = {};
+const money = n => '₦' + Number(n).toLocaleString('en-NG');
+async function loadProducts(){
+  const box = document.getElementById('products');
+  box.innerHTML = '<p class="sub">Loading products…</p>';
+  const { data, error } = await db.from('products')
+    .select('id,name,description,price,unit,category,is_available')
+    .eq('is_available', true)
+    .order('created_at', { ascending: true });
+  if(error){
+    console.error('Supabase product load error:', error);
+    box.innerHTML = '<p class="sub">We could not load products right now. Please refresh or contact us on WhatsApp.</p>';
+    return;
+  }
+  products = data || [];
+  render();
+  update();
+}
+function render(list=products){
+  const box = document.getElementById('products');
+  if(!list.length){ box.innerHTML = '<p class="sub">No products are currently available in this category.</p>'; return; }
+  box.innerHTML = list.map(p => {
+    const emoji = p.category === 'Goat' ? '🍖' : (p.category === 'Other' ? '🥩' : '🥩');
+    const unitLabel = p.unit === 'kg' ? 'per kg' : (p.unit === 'slot' ? 'per slot' : 'per item');
+    return `<article class="card"><div class="pic">${emoji}</div><div class="info"><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description || unitLabel)}</p><div class="price">${money(p.price)}${p.unit==='kg'?' / kg':p.unit==='slot'?' / slot':''}</div><button class="add" onclick="add('${p.id}')">Add to cart</button></div></article>`;
+  }).join('');
+}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function filter(cat,btn){
+  document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));
+  btn.classList.add('active');
+  render(cat==='All'?products:products.filter(p=>p.category===cat));
+}
+function add(id){cart[id]=(cart[id]||0)+1;update();}
+function update(){
+  const entries=Object.entries(cart).filter(([id,q])=>q>0 && products.some(p=>p.id===id));
+  const count=entries.reduce((a,[id,q])=>a+q,0);
+  document.getElementById('count').textContent=count;
+  document.getElementById('cartItems').innerHTML=entries.map(([id,q])=>{
+    const p=products.find(x=>x.id===id);
+    return `<div class="row"><div><strong>${escapeHtml(p.name)}</strong><br>${money(p.price)}${p.unit==='kg'?' / kg':p.unit==='slot'?' / slot':''}</div><div class="qty"><button onclick="change('${id}',-1)">−</button> ${q} <button onclick="change('${id}',1)">+</button></div><strong>${money(Number(p.price)*q)}</strong></div>`;
+  }).join('')||'<p class="sub">Your cart is empty.</p>';
+  const total=entries.reduce((sum,[id,q])=>sum+Number(products.find(p=>p.id===id).price)*q,0);
+  document.getElementById('total').textContent='Subtotal: '+money(total);
+}
+function change(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];update();}
+function openCart(){document.getElementById('cartModal').style.display='flex';update();}
+function closeCart(){document.getElementById('cartModal').style.display='none';}
+
+function getCheckoutAttempt(fingerprint){
+  const storageKey = 'ireayo_checkout_attempt_v1';
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+    if (saved && saved.fingerprint === fingerprint && saved.checkoutKey) return saved.checkoutKey;
+    const checkoutKey = crypto.randomUUID();
+    localStorage.setItem(storageKey, JSON.stringify({ fingerprint, checkoutKey }));
+    return checkoutKey;
+  } catch (error) {
+    return crypto.randomUUID();
+  }
+}
+function clearCheckoutAttempt(){
+  try { localStorage.removeItem('ireayo_checkout_attempt_v1'); } catch (error) {}
+}
+async function sendOrder(){
+  const entries=Object.entries(cart).filter(([id,q])=>q>0 && products.some(p=>p.id===id));
+  if(!entries.length)return alert('Your cart is empty.');
+  const name=document.getElementById('customer').value.trim();
+  const phone=document.getElementById('phone').value.trim();
+  const address=document.getElementById('address').value.trim();
+  if(name.length<2||phone.length<7||address.length<5)return alert('Please enter a valid name, phone number and full delivery address.');
+  const button=document.getElementById('orderButton');
+  const feedback=document.getElementById('orderFeedback');
+  button.disabled=true; button.textContent='Saving your order…'; feedback.textContent='';
+  try{
+    const payload=entries.map(([id,q])=>({product_id:id,quantity:q}));
+    const fingerprint=JSON.stringify({name,phone,address,items:payload});
+    const checkoutKey=getCheckoutAttempt(fingerprint);
+    const {data:orderId,error}=await db.rpc('place_customer_order_v2',{
+      p_customer_name:name,
+      p_customer_phone:phone,
+      p_delivery_address:address,
+      p_items:payload,
+      p_checkout_key:checkoutKey
+    });
+    if(error) throw error;
+    if(!orderId) throw new Error('The order could not be confirmed.');
+    const lines=entries.map(([id,q])=>{const p=products.find(x=>x.id===id);return `${p.name} x ${q} — ${money(Number(p.price)*q)}`;});
+    const total=entries.reduce((sum,[id,q])=>sum+Number(products.find(p=>p.id===id).price)*q,0);
+    const msg=`Hello Ireayotofunmi Healthy Meats, I have placed order #${orderId}:\n\n${lines.join('\n')}\n\nSubtotal: ${money(total)}\nName: ${name}\nPhone: ${phone}\nDelivery address: ${address}\n\nPlease confirm availability and delivery fee. This order has been saved on your website.`;
+    clearCheckoutAttempt();
+    cart={}; update();
+    feedback.textContent='Your order has been saved. Opening WhatsApp to notify the business…';
+    window.open('https://wa.me/2348103078124?text='+encodeURIComponent(msg),'_blank');
+    button.textContent='Order saved';
+  }catch(error){
+    console.error('Order submission failed:',error);
+    feedback.textContent='We could not save your order. Please try again or contact us on WhatsApp. No order confirmation has been sent.';
+    button.disabled=false; button.textContent='Try placing order again';
+  }
+}
+document.getElementById('year').textContent=new Date().getFullYear();
+update();
+loadProducts();
+</script>
+</body></html>
