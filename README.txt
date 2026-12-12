@@ -1,17 +1,14 @@
-IREAYOTOFUNMI HEALTHY MEATS — STOREFRONT STARTER
+IREAYOTOFUNMI HEALTHY MEATS - WEBSITE UPDATE
 
-Open index.html in a browser to preview the storefront.
+Files:
+- index.html: customer storefront. It loads products from Supabase and saves a customer order using the place_customer_order RPC before opening WhatsApp.
+- admin.html: private admin dashboard. Open /admin.html and sign in using the administrator account created by the business owner.
 
-Included:
-- Product catalogue and category filters
-- Shopping cart with quantity controls
-- Customer name, phone and Lagos delivery address
-- WhatsApp order handoff to 08103078124
-- Delivery fee shown as separately confirmed
+Deployment:
+Upload/commit index.html and admin.html to the ROOT of the existing GitHub repository connected to Netlify. Keep the existing Netlify publish directory as '.' and build command blank.
 
-Important:
-- This is a front-end starter, not yet a published website.
-- Online payments, secure order storage, inventory management and a real admin dashboard are NOT connected yet.
-- The listed prices and business details should be checked by the owner before public launch.
-- WhatsApp number is formatted as +2348103078124 in the order link.
-- Product tiles currently use illustrative icons, not actual product photographs.
+Security notes:
+The browser key in these files is the Supabase publishable key, not a service-role key. Never put a service-role key or database password in website files. Admin data access relies on Supabase Auth, the is_admin() function and existing RLS policies. Keep the mother's admin login private. The dashboard does not collect payments. Delivery fees are confirmed separately.
+
+Important pre-launch test:
+Have the business owner test a small test order, verify it appears in the dashboard, then delete/cancel the test record as appropriate. Verify admin login and product edits before announcing the site publicly. Confirm the WhatsApp number and all prices with the business owner.

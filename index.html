@@ -45,7 +45,7 @@ label{display:block;font-size:13px;font-weight:700;margin:13px 0 6px}input,texta
 <div class="about" id="about"><div class="about-inner"><div><div class="eyebrow">About our business</div><h2>Quality is at the heart of what we do.</h2><p class="sub">Ireayotofunmi Healthy Meats supplies beef, goat meat and selected meat parts in convenient quantities. Our priority is serving customers with quality products and helpful service.</p></div><div class="about-box"><strong>Ordering & delivery</strong><p>Place your order online or through WhatsApp. We deliver across Lagos. Delivery charges are confirmed separately based on your address, and you approve the fee before payment.</p><strong>Need help?</strong><p>Contact us on WhatsApp: 08103078124</p></div></div></div>
 </main>
 <footer id="contact"><strong>Ireayotofunmi Healthy Meats</strong><p>Quality Meat Is Our Priority<br>Delivery available across Lagos<br>WhatsApp: 08103078124</p><small>© <span id="year"></span> Ireayotofunmi Healthy Meats</small></footer>
-<div class="modal" id="cartModal"><div class="panel"><div class="panelhead"><h2>Your cart</h2><button class="close" onclick="closeCart()">×</button></div><div id="cartItems"></div><div class="total" id="total">Total: ₦0</div><p class="hint">Delivery fee is not included. It will be confirmed separately based on your delivery address.</p><label>Your name</label><input id="customer" placeholder="Full name"><label>Phone number</label><input id="phone" placeholder="Phone number"><label>Delivery address in Lagos</label><textarea id="address" placeholder="Enter your full delivery address"></textarea><button class="primary" style="width:100%;border:0" onclick="sendOrder()">Send order on WhatsApp</button><p class="hint">This first version sends the order to WhatsApp. Online card payments will be connected after the business payment account is approved.</p></div></div>
+<div class="modal" id="cartModal"><div class="panel"><div class="panelhead"><h2>Your cart</h2><button class="close" onclick="closeCart()">×</button></div><div id="cartItems"></div><div class="total" id="total">Total: ₦0</div><p class="hint">Delivery fee is not included. It will be confirmed separately based on your delivery address.</p><label>Your name</label><input id="customer" placeholder="Full name"><label>Phone number</label><input id="phone" placeholder="Phone number"><label>Delivery address in Lagos</label><textarea id="address" placeholder="Enter your full delivery address"></textarea><button class="primary" id="orderButton" style="width:100%;border:0" onclick="sendOrder()">Place order & continue to WhatsApp</button><p id="orderFeedback" class="hint" role="status"></p><p class="hint">This first version sends the order to WhatsApp. Online card payments will be connected after the business payment account is approved.</p></div></div>
 <script>
 // Supabase connection: publishable key is intended for browser use; RLS protects the data.
 const SUPABASE_URL = 'https://mcltmhxfdywvxrljtkyr.supabase.co';
@@ -101,17 +101,35 @@ function update(){
 function change(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];update();}
 function openCart(){document.getElementById('cartModal').style.display='flex';update();}
 function closeCart(){document.getElementById('cartModal').style.display='none';}
-function sendOrder(){
+async function sendOrder(){
   const entries=Object.entries(cart).filter(([id,q])=>q>0 && products.some(p=>p.id===id));
   if(!entries.length)return alert('Your cart is empty.');
   const name=document.getElementById('customer').value.trim();
   const phone=document.getElementById('phone').value.trim();
   const address=document.getElementById('address').value.trim();
-  if(!name||!phone||!address)return alert('Please fill in your name, phone number and delivery address.');
-  const lines=entries.map(([id,q])=>{const p=products.find(x=>x.id===id);return `${p.name} x ${q} — ${money(Number(p.price)*q)}`;});
-  const total=entries.reduce((sum,[id,q])=>sum+Number(products.find(p=>p.id===id).price)*q,0);
-  const msg=`Hello Ireayotofunmi Healthy Meats, I would like to place an order:\n\n${lines.join('\n')}\n\nSubtotal: ${money(total)}\nName: ${name}\nPhone: ${phone}\nDelivery address: ${address}\n\nPlease confirm availability and delivery fee.`;
-  window.open('https://wa.me/2348103078124?text='+encodeURIComponent(msg),'_blank');
+  if(name.length<2||phone.length<7||address.length<5)return alert('Please enter a valid name, phone number and full delivery address.');
+  const button=document.getElementById('orderButton');
+  const feedback=document.getElementById('orderFeedback');
+  button.disabled=true; button.textContent='Saving your order…'; feedback.textContent='';
+  try{
+    const payload=entries.map(([id,q])=>({product_id:id,quantity:q}));
+    const {data:orderId,error}=await db.rpc('place_customer_order',{
+      p_customer_name:name,p_customer_phone:phone,p_delivery_address:address,p_items:payload
+    });
+    if(error) throw error;
+    if(!orderId) throw new Error('The order could not be confirmed.');
+    const lines=entries.map(([id,q])=>{const p=products.find(x=>x.id===id);return `${p.name} x ${q} — ${money(Number(p.price)*q)}`;});
+    const total=entries.reduce((sum,[id,q])=>sum+Number(products.find(p=>p.id===id).price)*q,0);
+    const msg=`Hello Ireayotofunmi Healthy Meats, I have placed order #${orderId}:\n\n${lines.join('\n')}\n\nSubtotal: ${money(total)}\nName: ${name}\nPhone: ${phone}\nDelivery address: ${address}\n\nPlease confirm availability and delivery fee. This order has been saved on your website.`;
+    cart={}; update();
+    feedback.textContent='Your order has been saved. Opening WhatsApp to notify the business…';
+    window.open('https://wa.me/2348103078124?text='+encodeURIComponent(msg),'_blank');
+    button.textContent='Order saved';
+  }catch(error){
+    console.error('Order submission failed:',error);
+    feedback.textContent='We could not save your order. Please try again or contact us on WhatsApp. No order confirmation has been sent.';
+    button.disabled=false; button.textContent='Try placing order again';
+  }
 }
 document.getElementById('year').textContent=new Date().getFullYear();
 update();
